@@ -1,0 +1,31 @@
+name: rem deploy self-hosted runner
+on:
+  push:
+    branches:
+      - main # O la rama que desees
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux]
+
+    steps:
+      - name: Copiar código
+        uses: actions/checkout@v3
+
+      - name: Añadir clave SSH al agente
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+         ssh-private-key: ${{secrets.SSH_PRIVATE_KEY_172}} # Clave privada
+
+      - name: Conectar y ejecutar comandos en el servidor
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{secrets.SSH_HOST_172}} # Tu nombre de host
+          username: ${{secrets.SSH_USERNAME_172}} # nombre de usuario
+          key: ${{secrets.SSH_PRIVATE_KEY_172}} # Clave privada
+          script: |
+            echo "### path servidor 172 ###"
+            cd /home/GIT
+            pwd
+            ls -lrt 
+            echo "### Generando archivo git.txt ###"
+            echo "Despliegue realizado el $(date)" > git.txt
